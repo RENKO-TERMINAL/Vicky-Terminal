@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VICKY TERMINAL - MTF Scanner | Daily VCP + 1H DI+ / DI- + Volume</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'JetBrains Mono',monospace}
+body{background:#0a0a0a;color:#fff;overflow-x:hidden}
+.topbar{background:#FF6B00;color:#000;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.topbar h1{font-size:28px;font-weight:800;letter-spacing:-1px}
+.topbar p{font-weight:700;font-size:13px}
+.topbar span{font-weight:700;font-size:13px}
+.ticker{background:#000;border-bottom:1px solid #333;padding:10px 20px;display:flex;gap:25px;flex-wrap:wrap;color:#FF6B00;font-size:13px;font-weight:700}
+.ticker b{color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:#111;border:1px solid #333;padding:18px;border-radius:4px}
+.panel.orange{border-color:#FF6B00}
+.panel h2{font-size:14px;margin-bottom:14px;color:#FF6B00}
+.panel h2.white{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#888;padding:8px 4px;border-bottom:1px solid #333;font-size:11px}
+td{padding:10px 4px;border-bottom:1px solid #222}
+.green{color:#00FF88;font-weight:700}
+.gold{color:#FFD700;font-weight:700}
+.orange{color:#FF6B00;font-weight:700}
+.red{color:#FF3333;font-weight:700}
+.badge{display:inline-block;background:#FF6B00;color:#000;padding:3px 8px;font-weight:800;font-size:11px;border-radius:2px}
+.badge.gray{background:#333;color:#fff}
+.chart{height:180px;position:relative;background:#0d0d0d;border:1px solid #222;margin:10px 0;overflow:hidden}
+.chart-line{position:absolute;left:0;right:0;top:40%;height:2px;background:#00FF88;transform:rotate(-8deg)}
+.chart-line2{position:absolute;left:0;right:0;top:60%;height:2px;background:#FF3333;transform:rotate(-6deg);opacity:.7}
+.btns{display:flex;gap:12px;margin-top:16px}
+.btn{flex:1;padding:14px;border:none;font-weight:800;cursor:pointer;font-size:14px;font-family:inherit}
+.btn-run{background:#FF6B00;color:#000}
+.btn-csv{background:#222;color:#fff;border:1px solid #555}
+.controls{list-style:none;font-size:13px;color:#ccc;line-height:2}
+.footer{padding:12px 20px;color:#666;font-size:11px;text-align:center;border-top:1px solid #222}
+input,select{background:#000;color:#fff;border:1px solid #444;padding:8px;width:100%;margin:6px 0}
+label{font-size:11px;color:#888}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>VICKY TERMINAL</h1>
+  <p>MTF SCANNER &bull; DAILY VCP + 1H DI+ / DI- + VOLUME</p>
+  <span id="clock">LIVE &bull; LOADING...</span>
+</div>
+
+<div class="ticker">
+  <span>NIFTY 50 <b id="nifty">26,184.20</b> <span style="color:#00FF88">▲ +0.42%</span></span>
+  <span>BANK NIFTY <b>58,420.10</b> <span style="color:#FF3333">▼ -0.18%</span></span>
+  <span>SENSEX <b>85,210.45</b> <span style="color:#00FF88">▲ +0.31%</span></span>
+  <span>USD/INR <b>88.42</b></span>
+  <span>GOLD <b>78,450</b></span>
+  <span>SCANNED: <b id="scanned">210</b> F&O STOCKS</span>
+</div>
+
+<div class="grid">
+  <!-- A+ SETUP -->
+  <div class="panel orange">
+    <h2>A+ SUPER SETUP &bull; DAILY VCP + 1H DI CROSS + VOLUME</h2>
+    <table>
+      <tr><th>STOCK</th><th>PRICE</th><th>DI+ / DI-</th><th>ADX</th><th>RVOL</th><th>VCP</th><th>ENTRY / SL</th><th>GRADE</th></tr>
+      <tbody id="aplusBody"></tbody>
+    </table>
+    <p style="margin-top:12px;color:#888;font-size:11px" id="aplusCount"></p>
+  </div>
+
+  <!-- WATCHLIST -->
+  <div class="panel">
+    <h2 class="white">DAILY VCP WATCHLIST &bull; WAIT FOR 1H CROSS</h2>
+    <table>
+      <tr><th>STOCK</th><th>DAILY VCP</th><th>TIGHT %</th><th>CONTRACTIONS</th><th>STATUS</th></tr>
+      <tbody id="watchBody"></tbody>
+    </table>
+    <p style="margin-top:12px;color:#888;font-size:11px">These stocks will become A+ tomorrow if 1H DI+ Cross comes.</p>
+  </div>
+
+  <!-- SELECTED STOCK -->
+  <div class="panel">
+    <h2 class="white" id="selectedTitle">HCLTECH &bull; 1H CHART &bull; VCP + DI+ CROSS</h2>
+    <div class="chart"><div class="chart-line"></div><div class="chart-line2"></div>
+      <div style="position:absolute;right:10px;top:20px;color:#00FF88;font-size:12px">DI+ <span id="diPlus">32.5</span></div>
+      <div style="position:absolute;right:10px;top:45px;color:#FF3333;font-size:12px">DI- <span id="diMinus">14.2</span></div>
+      <div style="position:absolute;left:10px;bottom:10px;color:#888;font-size:11px">VCP CONTRACTION: 8.5% &rarr; 5.2% &rarr; 2.1% &bull; TIGHT 1.2%</div>
+    </div>
+    <div style="color:#FF6B00;font-weight:800;font-size:13px" id="tradeBox">ENTRY 1430.00 &bull; SL 1415.20 &bull; TGT1 1452.20 &bull; TGT2 1467.40 &bull; R:R 1:2.5</div>
+    <div style="color:#888;font-size:11px;margin-top:6px" id="signalBox">SIGNAL: 04 DEC 2026 10:15 AM IST &bull; RVOL 2.10x &bull; ADX 28.4</div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="panel">
+    <h2 class="white">SCANNER CONTROLS</h2>
+    <ul class="controls">
+      <li>TIMEFRAME: DAILY VCP + 1H DI CROSS</li>
+      <li>ADX FILTER: &gt; 25 &bull; VOLUME: RVOL &gt; 1.5x</li>
+      <li>VCP SCORE: &gt; 60 &bull; TIGHTNESS: &lt; 2.0%</li>
+      <li>MARKET: NSE F&O &bull; 210 STOCKS</li>
+    </ul>
+    <label>MIN VCP SCORE</label>
+    <select id="minVcp"><option value="60">60 - VCP Forming</option><option value="80" selected>80 - Perfect VCP Only</option><option value="40">40 - Early VCP</option></select>
+    <label>MIN RVOL</label>
+    <select id="minRvol"><option value="1.0">1.0x</option><option value="1.5" selected>1.5x</option><option value="2.0">2.0x</option></select>
+    <div class="btns">
+      <button class="btn btn-run" onclick="runScan()">▶ RUN SCAN</button>
+      <button class="btn btn-csv" onclick="exportCSV()">⬇ EXPORT CSV</button>
+    </div>
+    <p style="margin-top:12px;color:#888;font-size:11px">AUTO REFRESH: Every 1 Hour &bull; Next Scan: <span id="nextScan">11:15 AM IST</span></p>
+    <p style="color:#666;font-size:11px;margin-top:6px">Paste your Colab CSV data below to update live:</p>
+    <textarea id="csvInput" rows="3" style="width:100%;background:#000;color:#0f0;border:1px solid #444;padding:8px;font-size:11px" placeholder="Paste CSV from Colab: Stock,Price,DI+,DI-,ADX,RVOL,Daily VCP Score..."></textarea>
+    <button class="btn btn-run" style="margin-top:8px" onclick="loadFromCSV()">LOAD CSV DATA</button>
+  </div>
+</div>
+
+<div class="footer">VICKY TERMINAL © 2026 &bull; For Educational Purpose Only &bull; Not Investment Advice &bull; Data: NSE / Yahoo Finance</div>
+
+<script>
+// DEMO DATA - Replace with your Colab CSV
+let demoAplus = [
+  {stock:"HCLTECH",price:1426.30,diPlus:32.5,diMinus:14.2,adx:28.4,rvol:2.10,vcp:85,entry:1430,sl:1415.20,t1:1452.20,t2:1467.40,signal:"04 DEC 2026 10:15 AM IST"},
+  {stock:"INFY",price:1182.00,diPlus:28.1,diMinus:16.4,adx:26.1,rvol:1.85,vcp:72,entry:1185,sl:1170.50,t1:1206.75,t2:1221.25,signal:"04 DEC 2026 09:15 AM IST"},
+  {stock:"TCS",price:2558.60,diPlus:24.5,diMinus:18.1,adx:22.1,rvol:1.65,vcp:88,entry:2565,sl:2540,t1:2602.50,t2:2627.50,signal:"04 DEC 2026 10:15 AM IST"},
+  {stock:"KAYNES",price:2961.60,diPlus:38.1,diMinus:12.5,adx:31.2,rvol:2.40,vcp:81,entry:2970,sl:2940,t1:3015,t2:3045,signal:"04 DEC 2026 11:15 AM IST"},
+];
+let demoWatch = [
+  {stock:"TATAELXSI",vcp:88,tight:"1.8%",contr:"9.0, 5.5, 2.2"},
+  {stock:"MAXHEALTH",vcp:76,tight:"2.1%",contr:"7.5, 4.8, 2.5"},
+  {stock:"APARINDS",vcp:70,tight:"2.4%",contr:"8.0, 5.0, 3.0"},
+  {stock:"FORTIS",vcp:65,tight:"2.9%",contr:"6.5, 4.2, 2.8"},
+];
+
+function render(){
+  let minVcp = parseInt(document.getElementById('minVcp').value);
+  let minRvol = parseFloat(document.getElementById('minRvol').value);
+  let filtered = demoAplus.filter(s=>s.vcp>=minVcp && s.rvol>=minRvol);
+  document.getElementById('aplusBody').innerHTML = filtered.map(s=>`
+    <tr onclick="selectStock('${s.stock}',${s.diPlus},${s.diMinus},${s.entry},${s.sl},${s.t1},${s.t2},'${s.signal}',${s.rvol},${s.adx})" style="cursor:pointer">
+      <td class="green">${s.stock}</td><td>${s.price.toFixed(2)}</td><td>${s.diPlus} / ${s.diMinus}</td><td>${s.adx}</td><td class="gold">${s.rvol.toFixed(2)}x</td><td class="gold">${s.vcp}</td><td>${s.entry} / ${s.sl}</td><td><span class="badge">A+</span></td>
+    </tr>`).join('') || '<tr><td colspan="8" style="color:#888">No stocks match filter. Lower VCP / RVOL.</td></tr>';
+  document.getElementById('aplusCount').innerText = `GRADE A+ • ${filtered.length} STOCKS • LAST SCAN: ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} • RVOL > ${minRvol}x`;
+  document.getElementById('watchBody').innerHTML = demoWatch.map(s=>`<tr><td style="font-weight:700">${s.stock}</td><td class="gold">${s.vcp}</td><td>${s.tight}</td><td style="color:#888">${s.contr}</td><td><span class="badge gray">WAIT</span></td></tr>`).join('');
+}
+function selectStock(name,diP,diM,entry,sl,t1,t2,signal,rvol,adx){
+  document.getElementById('selectedTitle').innerText = name + ' • 1H CHART • VCP + DI+ CROSS';
+  document.getElementById('diPlus').innerText = diP;
+  document.getElementById('diMinus').innerText = diM;
+  document.getElementById('tradeBox').innerText = `ENTRY ${entry} • SL ${sl} • TGT1 ${t1} • TGT2 ${t2}`;
+  document.getElementById('signalBox').innerText = `SIGNAL: ${signal} • RVOL ${rvol}x • ADX ${adx}`;
+}
+function runScan(){
+  document.getElementById('clock').innerText = 'SCANNING...';
+  setTimeout(()=>{ render(); updateClock(); alert('Scan Complete! '+demoAplus.length+' A+ Setups found. Paste your Colab CSV for live data.'); }, 1200);
+}
+function exportCSV(){
+  let csv = "Stock,Price,DI+,DI-,ADX,RVOL,VCP,Entry,SL,Target1,Target2\n" + demoAplus.map(s=>`${s.stock},${s.price},${s.diPlus},${s.diMinus},${s.adx},${s.rvol},${s.vcp},${s.entry},${s.sl},${s.t1},${s.t2}`).join("\n");
+  let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='VICKY_TERMINAL_SCAN.csv'; a.click();
+}
+function loadFromCSV(){
+  let txt = document.getElementById('csvInput').value.trim();
+  if(!txt) return alert('Paste CSV from Colab first!');
+  try{
+    let lines = txt.split('\n').slice(1);
+    demoAplus = lines.map(l=>{let p=l.split(','); return {stock:p[0],price:parseFloat(p[1]),diPlus:parseFloat(p[2]),diMinus:parseFloat(p[3]),adx:parseFloat(p[4]),rvol:parseFloat(p[5]),vcp:parseFloat(p[6]),entry:parseFloat(p[7]),sl:parseFloat(p[8]),t1:parseFloat(p[9]),t2:parseFloat(p[10]),signal:p[11]||'Today'}}).filter(x=>x.stock);
+    render(); alert('Loaded '+demoAplus.length+' stocks from CSV!');
+  }catch(e){ alert('CSV format wrong!'); }
+}
+function updateClock(){
+  let now = new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+  document.getElementById('clock').innerText = 'LIVE • ' + now.toUpperCase() + ' IST';
+}
+document.getElementById('minVcp').onchange = render;
+document.getElementById('minRvol').onchange = render;
+render(); updateClock(); setInterval(updateClock, 60000);
+</script>
+</body>
+</html>
