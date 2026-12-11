@@ -3,11 +3,17 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install yfinance pandas curl_cffi pytz
@@ -15,6 +21,7 @@ jobs:
       - run: |
           git config user.name "Vicky Bot"
           git config user.email "vicky@bot.com"
+          git pull --rebase origin main || true
           git add VICKY_FRESH.csv
           git commit -m "Auto Update" || echo "No change"
-          git push
+          git push origin main || git push
