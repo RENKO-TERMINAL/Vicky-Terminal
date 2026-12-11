@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VICKY TERMINAL PRO - LIVE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#0a0e17;color:#fff;font-family:Arial;padding:12px}
+.header{background:#111827;padding:14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.header h1{font-size:20px;color:#00ff88}.header h1 span{color:#fff;font-size:12px}
+.live-dot{width:10px;height:10px;background:#00ff88;border-radius:50%;display:inline-block;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.card{background:#1a2233;padding:12px;border-radius:10px;flex:1;min-width:120px;text-align:center}.card b{font-size:22px;color:#00ff88}.card p{font-size:11px;color:#aaa}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button,select,input{padding:9px 12px;border-radius:8px;border:none;background:#1f2937;color:#fff;cursor:pointer}button.active{background:#00ff88;color:#000;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:#111827;border-radius:10px;overflow:hidden;font-size:13px}th{background:#1f2937;padding:10px;text-align:left;white-space:nowrap}td{padding:9px 10px;border-bottom:1px solid #222}
+.fresh{background:#00ff88;color:#000;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:bold}.old{background:#333;color:#aaa;padding:2px 7px;border-radius:20px;font-size:11px}
+.live{color:#00ff88}.buy{color:#00ff88;font-weight:bold}
+</style></head>
+<body>
+<div class="header"><h1>🚀 VICKY TERMINAL PRO <span>LIVE - VERCEL</span></h1><div><span class="live-dot"></span> <b id="autoStatus">AUTO LIVE</b> <button onclick="loadCSV()" style="background:#00ff88;color:#000;font-weight:bold">🔄 Refresh</button></div></div>
+<div class="stats">
+<div class="card"><b id="total">0</b><p>Total Scanned</p></div>
+<div class="card"><b id="fresh">0</b><p>FRESH Signals</p></div>
+<div class="card"><b id="live">0</b><p>LIVE</p></div>
+<div class="card"><b id="five">0</b><p>5 Star</p></div>
+<div class="card"><b id="last">-</b><p>Last Updated</p></div>
+</div>
+<div class="controls">
+<button class="active" onclick="setFilter('ALL',this)">ALL</button>
+<button onclick="setFilter('FRESH',this)">FRESH Only</button>
+<button onclick="setFilter('LIVE',this)">LIVE Only</button>
+<button onclick="setFilter('5STAR',this)">5 Star</button>
+<input id="search" placeholder="Stock dhoondo... RELIANCE" oninput="render()" style="flex:1;min-width:150px">
+</div>
+<table><thead><tr><th>Signal Date/Time</th><th>Stock</th><th>TF</th><th>Price</th><th>Star</th><th>Grade</th><th>Signal</th><th>Status</th><th>ADX</th><th>RVOL</th><th>Entry</th><th>SL</th><th>T1</th><th>T2</th><th>Fresh</th><th>Reason</th></tr></thead><tbody id="tbody"></tbody></table>
+<p id="empty" style="text-align:center;padding:20px;color:#888">Loading... GitHub Actions se data aa raha hai</p>
+<script>
+let allData=[], filter='ALL';
+function setFilter(f,btn){filter=f;document.querySelectorAll('.controls button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+async function loadCSV(){
+  try{
+    const res = await fetch('VICKY_FRESH.csv?t='+Date.now());
+    const text = await res.text();
+    const lines = text.split('\n').filter(l=>l.trim());
+    const headers = lines[0].split(',').map(h=>h.trim());
+    const idxTime = headers.findIndex(h=>h.toLowerCase().includes('signal'));
+    const idxStock = headers.findIndex(h=>h.toLowerCase()==='stock');
+    allData = lines.slice(1).map(line=>{
+      const c=line.split(',');
+      return {time:c[idxTime]?.trim()||'', stock:c[idxStock]?.trim()||c[1], tf:c[2], price:c[3], star:c[4], grade:c[5], signal:c[6], status:c[7], adx:c[8], rvol:c[9], entry:c[10], sl:c[11], t1:c[12], t2:c[13], fresh:c[14], reason:c.slice(15).join(',')}
+    }).filter(r=>r.stock);
+    document.getElementById('last').innerText = allData[0]?.time || 'Now';
+    document.getElementById('autoStatus').innerText = 'AUTO LIVE - '+allData.length+' Stocks';
+    render();
+  }catch(e){ document.getElementById('empty').innerText='CSV nahi mili - GitHub Actions ka pehla scan hone do (5 min wait karo)'; }
+}
+function render(){
+  let d=allData;
+  if(filter==='FRESH') d=d.filter(r=>r.fresh?.toUpperCase().includes('FRESH'));
+  if(filter==='LIVE') d=d.filter(r=>r.status?.includes('LIVE'));
+  if(filter==='5STAR') d=d.filter(r=>r.star?.includes('⭐⭐⭐⭐⭐'));
+  const q=document.getElementById('search').value.toUpperCase();
+  if(q) d=d.filter(r=>r.stock.includes(q));
+  document.getElementById('total').innerText=allData.length;
+  document.getElementById('fresh').innerText=allData.filter(r=>r.fresh?.toUpperCase().includes('FRESH')).length;
+  document.getElementById('live').innerText=allData.filter(r=>r.status?.includes('LIVE')).length;
+  document.getElementById('five').innerText=allData.filter(r=>r.star?.includes('⭐⭐⭐⭐⭐')).length;
+  document.getElementById('tbody').innerHTML=d.map(r=>`<tr><td style="white-space:nowrap"><b>${r.time}</b></td><td><b>${r.stock}</b></td><td>${r.tf}</td><td>${r.price}</td><td>${r.star}</td><td>${r.grade}</td><td class="buy">${r.signal}</td><td class="live">${r.status}</td><td>${r.adx}</td><td>${r.rvol}</td><td>${r.entry}</td><td>${r.sl}</td><td>${r.t1}</td><td>${r.t2}</td><td>${r.fresh?.toUpperCase().includes('FRESH')?'<span class="fresh">FRESH</span>':'<span class="old">OLD</span>'}</td><td>${r.reason||''}</td></tr>`).join('');
+  document.getElementById('empty').style.display=d.length?'none':'block';
+}
+loadCSV(); setInterval(loadCSV, 60000);
+</script></body></html>
