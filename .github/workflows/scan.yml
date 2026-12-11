@@ -1,0 +1,20 @@
+name: Vicky Auto Scan
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install yfinance pandas curl_cffi pytz
+      - run: python scanner.py
+      - run: |
+          git config user.name "Vicky Bot"
+          git config user.email "vicky@bot.com"
+          git add VICKY_FRESH.csv
+          git commit -m "Auto Update" || echo "No change"
+          git push
